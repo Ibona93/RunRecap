@@ -290,12 +290,19 @@ end
 -- our own popup. items(): popup items; text: shown value.
 -------------------------------------------------------------------------------
 
+local FLAT_BG, FLAT_BORDER = { 0.14, 0.1, 0.04, 0.95 }, { 0.8, 0.64, 0.25, 1 }
+
 function W.Dropdown(parent, width, items, skin, opts)
 	local d = CreateFrame("Button", nil, parent, "BackdropTemplate")
 	d:SetSize(width or 200, 24)
-	-- 1.1.0: skin "recap" gets a gold border (runs dropdown in the dark window)
-	local border = skin == "recap" and { W.BORDER[1] * 1.3, W.BORDER[2] * 1.3, W.BORDER[3] * 1.3 } or { 0.55, 0.55, 0.55 }
-	if d.SetBackdrop then
+	-- 1.1.0: skin "recap" looks like its buttons (flat, dark brown, gold border - Felix 29.11.2026:
+	-- the tinted tooltip border came out dull brown)
+	local flat = skin == "recap"
+	local border = flat and FLAT_BORDER or { 0.55, 0.55, 0.55 }
+	local hoverBorder = flat and { 1, 0.85, 0.4 } or { 1, 0.82, 0 }
+	if flat then
+		W.Backdrop(d, FLAT_BG, FLAT_BORDER)
+	elseif d.SetBackdrop then
 		d:SetBackdrop({
 			bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
 			edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -316,10 +323,14 @@ function W.Dropdown(parent, width, items, skin, opts)
 	d.Arrow:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down")
 	d.Arrow:SetDisabledTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Disabled")
 	d.Arrow:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+	opts = opts or {}
+	opts.skin = opts.skin or skin
 	local function open() ns.Popup.Open(d, items(), d:GetWidth(), opts) end
 	d:SetScript("OnClick", open)
 	d.Arrow:SetScript("OnClick", open)
-	d:SetScript("OnEnter", function(self) if self.SetBackdropBorderColor then self:SetBackdropBorderColor(1, 0.82, 0, 1) end end)
+	d:SetScript("OnEnter", function(self)
+		if self.SetBackdropBorderColor then self:SetBackdropBorderColor(hoverBorder[1], hoverBorder[2], hoverBorder[3], 1) end
+	end)
 	d:SetScript("OnLeave", function(self)
 		if self.SetBackdropBorderColor then self:SetBackdropBorderColor(border[1], border[2], border[3], 1) end
 	end)
@@ -375,6 +386,12 @@ local function createPopup()
 		popup:SetBackdropColor(0.05, 0.05, 0.05, 0.95)
 		popup:SetBackdropBorderColor(0.7, 0.7, 0.7, 1)
 	end
+	-- the tooltip background is see-through by itself: a solid layer below (1.1.0, like the
+	-- recap tooltips) so the window text behind the list doesn't show through
+	popup.Solid = popup:CreateTexture(nil, "BACKGROUND", nil, -8)
+	popup.Solid:SetPoint("TOPLEFT", 3, -3)
+	popup.Solid:SetPoint("BOTTOMRIGHT", -3, 3)
+	popup.Solid:SetColorTexture(0.05, 0.05, 0.05, 1)
 	popup:SetScript("OnHide", function() if catcher then catcher:Hide() end end)
 	popup:EnableMouseWheel(true)
 	popup:SetScript("OnMouseWheel", function(_, delta) Popup.Scroll(delta) end)
@@ -486,6 +503,26 @@ function Popup.Open(owner, items, minWidth, opts)
 			if item.checked then state.offset = math.max(0, math.min(i - 1, #items - maxRows)) break end
 		end
 	end
+	-- look: tooltip style, or flat with a gold border in the "recap" skin (1.1.0)
+	local flat = state.opts.skin == "recap"
+	if popup.SetBackdrop and popup.flat ~= flat then
+		if flat then
+			popup:SetBackdrop({ bgFile = W.WHITE, edgeFile = W.WHITE, edgeSize = 1 })
+			popup:SetBackdropColor(0.09, 0.07, 0.05, 1)
+			popup:SetBackdropBorderColor(FLAT_BORDER[1], FLAT_BORDER[2], FLAT_BORDER[3], 1)
+		else
+			popup:SetBackdrop({
+				bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+				edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+				tile = true, tileSize = 16, edgeSize = 16,
+				insets = { left = 4, right = 4, top = 4, bottom = 4 },
+			})
+			popup:SetBackdropColor(0.05, 0.05, 0.05, 0.95)
+			popup:SetBackdropBorderColor(0.7, 0.7, 0.7, 1)
+		end
+		popup.flat = flat
+	end
+	if flat then popup.Solid:SetColorTexture(0.09, 0.07, 0.05, 1) else popup.Solid:SetColorTexture(0.05, 0.05, 0.05, 1) end
 	layout()
 	popup:ClearAllPoints()
 	if state.opts.alignRight then
