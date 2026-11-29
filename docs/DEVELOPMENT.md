@@ -81,6 +81,8 @@ Rare elites (`rare = true` in the dungeon data, always optional): they have no e
 
 Secret values: in instances Forever seals some values (nameplate/target GUIDs in combat, some chat lines), like Retail. Touching them is blocked and logged as taint. Event arguments that are sealed arrive as nil (dispatcher in `Core.lua`), unit function results go through `ns.Plain`, `Parse.Match`/`Parse.CreatureGUID` skip them, and the dead-boss check runs only out of combat (again on `PLAYER_REGEN_ENABLED` for target and nameplates).
 
+Earlier runs (1.1.0): `Run.History` lists what `Run.Latest` picks from, newest first (completed current run, then `runs` from the end; own + untagged, all with `allChars`). The recap header has a `W.Dropdown` (`frame.Runs`, 232 px, right of the dungeon name; gold border in the dark skin) with the count; its list is our popup (`Popup.Open` with `right` = grey second column "date time · duration", `maxRows = 15` and mouse wheel, `alignRight`). Choosing an entry calls `Recap.Show(run)` in the same window. `/recap`, the minimap button and opening automatically still show the newest run.
+
 Fun facts (called "Highlights" until 1.1.0; code still `Run.Highlights`, `FACT_HIGHLIGHTS`): candidates fastest boss, toughest boss (most wipes, else longest fight), most loot, most deaths, luckiest roll, unlucky (need rolls, never won), best item; each gets a 0-100 score for how remarkable it is, the 4 best are shown (ties: that order). The facts box is as tall as its content, the fun facts box takes the rest.
 
 `/recap demo` shows the success moment with a made-up Deadmines run (`UI/Demo.lua`); nothing is saved.

@@ -29,7 +29,7 @@ Schwester-Addon: [BGF – Better Group Finder Forever](https://github.com/Ibona9
 - **Run-Start:** beim Betreten eines Dungeons (alle 28 Dungeons, auch die Forever-Dungeons).
 - **Geschafft:** wenn alle Pflichtbosse liegen (Reihenfolge egal) bzw. der Endboss tot ist. Optionale und seltene Bosse zählen nicht. Kloster, Düsterbruch, Stratholme und Schwarzfelsspitze zählen pro Flügel.
 - **Erfolgsmoment:** Sound (Standard „Quest abgeschlossen“), dann ein Banner „Dungeon erfolgreich beendet!“ für ein paar Sekunden, danach die Übersicht (nach dem Kampf). Klick aufs Banner überspringt.
-- **Übersicht:** links Bosse mit Minute im Run und Kampfdauer, darunter die Beute mit Plünderer; unsichere Zuordnungen unter „? vermutlich von diesem Boss“, Beute von normalen Gegnern unter „Trash“. Rechts Dauer, Bosse, Wipes, Erfahrung (unter Max-Level), Gold, Tode und Fun Facts.
+- **Übersicht:** links Bosse mit Minute im Run und Kampfdauer, darunter die Beute mit Plünderer; unsichere Zuordnungen unter „? vermutlich von diesem Boss“, Beute von normalen Gegnern unter „Trash“. Rechts Dauer, Bosse, Wipes, Erfahrung (unter Max-Level), Gold, Tode und Fun Facts. Oben rechts öffnet „Frühere Runs“ jeden deiner gespeicherten Runs (die letzten 20 pro Charakter) im selben Fenster.
 - **Tooltips:** Itemname → normaler Item-Tooltip plus Plünderer und Quelle. Rest der Zeile → wer gewonnen hat; mit **Umschalt** alle Würfe. Boss-Zeile mit Umschalt → Wipes, Tode im Kampf, Zahl der Items.
 - **Instanz verlassen:** als Geist läuft der Run weiter; lebend (z. B. Ruhestein zum Händler) pausiert er. Er endet beim Betreten einer anderen Instanz, beim Zurücksetzen oder nach 30 Minuten draußen.
 - Abgebrochene Runs bekommen keine Übersicht.
@@ -61,6 +61,11 @@ Minimap-Button: Linksklick öffnet die Übersicht des letzten Runs (des Charakte
 Fehler und Ideen: [GitHub Issues](https://github.com/Ibona93/RunRecap/issues). Technische Hinweise und Tests: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md) (Englisch).
 
 ## 6. Changelog
+
+### 1.1.0 (29.11.2026)
+- Frühere Runs: Ein Auswahlfeld oben rechts in der Übersicht listet deine gespeicherten Runs (neueste zuerst, mit Datum, Uhrzeit und Dauer); ein Klick öffnet den Run im selben Fenster. Mit „Runs aller Charaktere anzeigen“ stehen alle Charaktere drin, mit Namen in Klassenfarbe. Lange Listen scrollen mit dem Mausrad.
+- Erfahrung: neue Zeile „Erfahrung“ in den Fakten zum Run – die im Dungeon gewonnene Erfahrung samt Level-ups (z. B. „+18.430 (Lvl 21–22)“). Auf Max-Level und bei Runs von vor 1.1.0 ausgeblendet.
+- Die „Highlights“ heißen jetzt „Fun Facts“.
 
 ### 1.0.2 (25.11.2026)
 - Runs pro Charakter: `/recap` und der Minimap-Button zeigen den letzten Run des Charakters, den du gerade spielst – auf dem Twink nicht mehr den Run deines Mains. Runs von vor 1.0.2 werden bei jedem Charakter gezeigt. Gespeichert werden die letzten 20 Runs pro Charakter.

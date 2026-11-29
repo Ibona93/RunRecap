@@ -14,10 +14,11 @@ local ICON = {
 	watch = "Interface\\Icons\\INV_Misc_PocketWatch_01",
 	gear = "Interface\\Icons\\INV_Misc_Gear_01",
 	group = "Interface\\Icons\\INV_Misc_GroupLooking",
+	book = "Interface\\Icons\\INV_Misc_Book_09",
 }
 ns.NEWS_ICON = ICON
 
-ns.NEWS_ORDER = { "1.0.2", "1.0.1", "1.0.0" }
+ns.NEWS_ORDER = { "1.1.0", "1.0.2", "1.0.1", "1.0.0" }
 ns.NEWS_FIRST = "1.0.0"   -- welcome page for new users
 
 ns.NEWS_UI = {
@@ -36,6 +37,26 @@ ns.NEWS_UI = {
 }
 
 ns.NEWS = {
+	["1.1.0"] = {
+		enUS = { title = "Run Recap 1.1.0", items = {
+			{ icon = ICON.scroll, title = "Your earlier runs",
+				text = "The recap now has \"Earlier runs\" at the top right: pick any of your last 20 runs and it opens in the same window – bosses, loot, rolls and all facts.",
+				tip = "With \"Show runs of all characters\" the list shows everyone's runs" },
+			{ icon = ICON.book, title = "Experience",
+				text = "The run facts now show how much experience you gained in the dungeon, with your level-ups. At max level the row stays hidden." },
+			{ icon = ICON.dice, title = "Fun facts",
+				text = "The highlights are now called fun facts – run facts and fun facts, side by side. Thanks for the idea from Reddit!" },
+		} },
+		deDE = { title = "Run Recap 1.1.0", items = {
+			{ icon = ICON.scroll, title = "Deine früheren Runs",
+				text = "Oben rechts in der Übersicht gibt es jetzt „Frühere Runs“: Wähl einen deiner letzten 20 Runs, und er öffnet sich im selben Fenster – mit Bossen, Beute, Würfen und allen Fakten.",
+				tip = "Mit „Runs aller Charaktere anzeigen“ stehen alle Runs in der Liste" },
+			{ icon = ICON.book, title = "Erfahrung",
+				text = "Die Fakten zum Run zeigen jetzt, wie viel Erfahrung du im Dungeon bekommen hast, samt Level-ups. Auf Max-Level bleibt die Zeile weg." },
+			{ icon = ICON.dice, title = "Fun Facts",
+				text = "Die Highlights heißen jetzt Fun Facts – Fakten zum Run und Fun Facts nebeneinander. Danke für die Idee von Reddit!" },
+		} },
+	},
 	["1.0.2"] = {
 		enUS = { title = "Run Recap 1.0.2", items = {
 			{ icon = ICON.chest, title = "Your runs per character",

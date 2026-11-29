@@ -9,6 +9,7 @@
 - **Rolls.** Hover an item to see who won it. Hold Shift to see every roll: need, greed, pass and the numbers.
 - **Run facts.** Duration, bosses, wipes, the experience you gained (with level-ups) and deaths per player. Plus your own balance: looted gold and gold from quests handed in inside the dungeon, plus the vendor value of your loot, minus the repair costs of the run.
 - **Fun facts.** The four most remarkable moments of the run, for example the toughest boss, the luckiest roll, the fastest kill or the best item.
+- **Earlier runs.** Pick any of your last 20 runs per character from the list at the top right and look at it again.
 - **All dungeons of WoW Forever**, including the new Forever dungeons. Multi-wing dungeons (Scarlet Monastery, Dire Maul, Stratholme, Blackrock Spire) count per wing.
 - **Two looks.** Native Blizzard style, or Run Recap's dark & gold.
 - **Smart about leaving.** Released as a ghost after a wipe? The run keeps going. Hearthed out to a vendor? The run pauses and continues when you come back.
@@ -40,6 +41,7 @@ From the author of **BGF – Better Group Finder Forever**.
 - **Würfe.** Über einem Item siehst du, wer es gewonnen hat. Mit gedrückter Umschalttaste siehst du alle Würfe: Bedarf, Gier, Passen und die Zahlen.
 - **Fakten zum Run.** Dauer, Bosse, Wipes, deine gewonnene Erfahrung (mit Level-ups) und Tode pro Spieler. Dazu deine eigene Bilanz: gelootetes Gold und Gold aus Quests, die du im Dungeon abgibst, plus der Händlerwert deiner Beute, minus die Reparaturkosten des Runs.
 - **Fun Facts.** Die vier spannendsten Momente des Runs, zum Beispiel der härteste Boss, der glücklichste Wurf, der schnellste Kill oder das beste Item.
+- **Frühere Runs.** Wähl oben rechts einen deiner letzten 20 Runs pro Charakter aus und schau ihn dir noch einmal an.
 - **Alle Dungeons von WoW Forever**, auch die neuen Forever-Dungeons. Dungeons mit Flügeln (Scharlachrotes Kloster, Düsterbruch, Stratholme, Schwarzfelsspitze) zählen pro Flügel.
 - **Zwei Darstellungen.** Blizzard-Optik oder Run Recap dunkel & gold.
 - **Versteht das Verlassen.** Nach einem Wipe als Geist raus? Der Run läuft weiter. Per Ruhestein zum Händler? Der Run pausiert und geht weiter, wenn du zurückkommst.

@@ -469,8 +469,8 @@ do
 	ok, err = pcall(fire, "PLAYER_ENTERING_WORLD", false, true)
 	local news = _G.RunRecapWhatsNew
 	check("after an update the news window opens once", ok and news and news:IsShown() and ns.db.lastSeenVersion == ns.VERSION, err)
-	check("news: page of the newest version (1.0.2)", ns.WhatsNew.Frame().version == "1.0.2"
-		and news.Title.__text == "Run Recap 1.0.2")
+	check("news: page of the newest version (1.1.0)", ns.WhatsNew.Frame().version == "1.1.0"
+		and news.Title.__text == "Run Recap 1.1.0")
 	news:Hide()
 	pcall(fire, "PLAYER_ENTERING_WORLD", false, true)
 	check("not again at the next /reload", not news:IsShown())

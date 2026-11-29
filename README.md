@@ -29,7 +29,7 @@ Sister addon: [BGF – Better Group Finder Forever](https://github.com/Ibona93/B
 - **Run start:** when you enter a dungeon (all 28 dungeons, including the Forever dungeons).
 - **Completed:** when every required boss is dead (any order) or the end boss is dead. Optional and rare bosses don't count. Scarlet Monastery, Dire Maul, Stratholme and Blackrock Spire count per wing.
 - **Success moment:** a sound (default "Quest complete"), then a "Dungeon completed!" banner for a few seconds, then the recap (after combat). Click the banner to skip it.
-- **Recap:** on the left the bosses with the minute in the run and fight duration, below each the loot and who got it; uncertain sources under "? probably from this boss", loot from normal enemies under "Trash". On the right duration, bosses, wipes, experience (below max level), gold, deaths and fun facts.
+- **Recap:** on the left the bosses with the minute in the run and fight duration, below each the loot and who got it; uncertain sources under "? probably from this boss", loot from normal enemies under "Trash". On the right duration, bosses, wipes, experience (below max level), gold, deaths and fun facts. At the top right, "Earlier runs" opens any of your saved runs (the last 20 per character) in the same window.
 - **Tooltips:** item name → the normal item tooltip plus looter and source. Rest of the row → who won; hold **Shift** for all rolls. Boss row with Shift → wipes, deaths in the fight, number of items.
 - **Leaving the instance:** as a ghost the run keeps going; alive (e.g. hearthstone to a vendor) it is paused. It ends when you enter another instance, when the instance is reset, or after 30 minutes outside.
 - Aborted runs get no recap.
@@ -61,6 +61,11 @@ Minimap button: left-click opens the recap of the last run (of the character you
 Bug reports and ideas: [GitHub Issues](https://github.com/Ibona93/RunRecap/issues). Technical notes and tests: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md).
 
 ## 6. Changelog
+
+### 1.1.0 (29.11.2026)
+- Earlier runs: a dropdown at the top right of the recap lists your saved runs (newest first, with date, time and duration); pick one to open it in the same window. With "Show runs of all characters" it lists every character's runs with the name in class colour. Long lists scroll with the mouse wheel.
+- Experience: new row "Experience" in the run facts – the experience you gained inside the dungeon, with level-ups (e.g. "+18,430 (Lvl 21–22)"). Hidden at max level and for runs recorded before 1.1.0.
+- "Highlights" are now called "Fun facts".
 
 ### 1.0.2 (25.11.2026)
 - Runs per character: `/recap` and the minimap button show the last run of the character you are playing, no longer your main's run on an alt. Runs from before 1.0.2 are shown for every character. The last 20 runs are kept per character.
