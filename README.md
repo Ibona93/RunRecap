@@ -29,7 +29,7 @@ Sister addon: [BGF – Better Group Finder Forever](https://github.com/Ibona93/B
 - **Run start:** when you enter a dungeon (all 28 dungeons, including the Forever dungeons).
 - **Completed:** when every required boss is dead (any order) or the end boss is dead. Optional and rare bosses don't count. Scarlet Monastery, Dire Maul, Stratholme and Blackrock Spire count per wing.
 - **Success moment:** a sound (default "Quest complete"), then a "Dungeon completed!" banner for a few seconds, then the recap (after combat). Click the banner to skip it.
-- **Recap:** on the left the bosses with the minute in the run and fight duration, below each the loot and who got it; uncertain sources under "? probably from this boss", loot from normal enemies under "Trash". On the right duration, bosses, wipes, gold, deaths and highlights.
+- **Recap:** on the left the bosses with the minute in the run and fight duration, below each the loot and who got it; uncertain sources under "? probably from this boss", loot from normal enemies under "Trash". On the right duration, bosses, wipes, experience (below max level), gold, deaths and fun facts.
 - **Tooltips:** item name → the normal item tooltip plus looter and source. Rest of the row → who won; hold **Shift** for all rolls. Boss row with Shift → wipes, deaths in the fight, number of items.
 - **Leaving the instance:** as a ghost the run keeps going; alive (e.g. hearthstone to a vendor) it is paused. It ends when you enter another instance, when the instance is reset, or after 30 minutes outside.
 - Aborted runs get no recap.

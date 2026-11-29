@@ -29,7 +29,7 @@ Schwester-Addon: [BGF – Better Group Finder Forever](https://github.com/Ibona9
 - **Run-Start:** beim Betreten eines Dungeons (alle 28 Dungeons, auch die Forever-Dungeons).
 - **Geschafft:** wenn alle Pflichtbosse liegen (Reihenfolge egal) bzw. der Endboss tot ist. Optionale und seltene Bosse zählen nicht. Kloster, Düsterbruch, Stratholme und Schwarzfelsspitze zählen pro Flügel.
 - **Erfolgsmoment:** Sound (Standard „Quest abgeschlossen“), dann ein Banner „Dungeon erfolgreich beendet!“ für ein paar Sekunden, danach die Übersicht (nach dem Kampf). Klick aufs Banner überspringt.
-- **Übersicht:** links Bosse mit Minute im Run und Kampfdauer, darunter die Beute mit Plünderer; unsichere Zuordnungen unter „? vermutlich von diesem Boss“, Beute von normalen Gegnern unter „Trash“. Rechts Dauer, Bosse, Wipes, Gold, Tode und Highlights.
+- **Übersicht:** links Bosse mit Minute im Run und Kampfdauer, darunter die Beute mit Plünderer; unsichere Zuordnungen unter „? vermutlich von diesem Boss“, Beute von normalen Gegnern unter „Trash“. Rechts Dauer, Bosse, Wipes, Erfahrung (unter Max-Level), Gold, Tode und Fun Facts.
 - **Tooltips:** Itemname → normaler Item-Tooltip plus Plünderer und Quelle. Rest der Zeile → wer gewonnen hat; mit **Umschalt** alle Würfe. Boss-Zeile mit Umschalt → Wipes, Tode im Kampf, Zahl der Items.
 - **Instanz verlassen:** als Geist läuft der Run weiter; lebend (z. B. Ruhestein zum Händler) pausiert er. Er endet beim Betreten einer anderen Instanz, beim Zurücksetzen oder nach 30 Minuten draußen.
 - Abgebrochene Runs bekommen keine Übersicht.

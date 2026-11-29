@@ -67,7 +67,9 @@ Names: Forever's unit functions give the first name, chat lines the full name; a
 
 Loot source, in this order: own loot window (`GetLootSourceInfo` → NPC → boss from the data or learned in `RunRecapDB.learnedNpc`; unknown NPC = trash only where the dungeon's boss NPC IDs are known – the Forever dungeons have none, there an unknown NPC decides nothing and a roll right after a kill teaches NPC → boss) · roll started ≤ 10 s after a kill → that boss, else trash · learned (`RunRecapDB.learned`, item ID → boss) · other players' direct loot ≤ 90 s after a kill → "probably" that boss, else trash. Only green or better items are stored; blue and better are shown by default. A finished roll and the following "X receives loot" line are one item (same item ID, winner, ≤ 300 s).
 
-Deaths: `UnitIsDeadOrGhost` on `player`/`party1-4` at `PLAYER_DEAD`, `UNIT_HEALTH`, `UNIT_FLAGS`, counted once per dying (`run.deadNow`), feign death ignored. Deaths during an encounter are listed at that boss. The facts list at most 5 players under "Deaths" (most deaths first), the rest as "+N more" with the full list in its tooltip; if the box would still reach into the highlights (fonts, long labels), fewer rows are shown.
+Deaths: `UnitIsDeadOrGhost` on `player`/`party1-4` at `PLAYER_DEAD`, `UNIT_HEALTH`, `UNIT_FLAGS`, counted once per dying (`run.deadNow`), feign death ignored. Deaths during an encounter are listed at that boss. The facts list at most 5 players under "Deaths" (most deaths first), the rest as "+N more" with the full list in its tooltip; if the box would still reach into the fun facts (fonts, long labels), fewer rows are shown.
+
+Experience (1.1.0): only from the XP bar - `PLAYER_XP_UPDATE`, `PLAYER_LEVEL_UP`, zone changes and the run start sample `UnitXP`/`UnitXPMax`/`UnitLevel` (via `ns.Plain`) into `Run.OnXPSample`; no chat lines (can be sealed). The difference to the last sample (`run.xpBase`) counts while the run is active and the player is inside its dungeon, otherwise only the base moves. A level-up (higher level, or the bar going down while `UnitLevel` still shows the old level) adds the rest of the old level plus the new bar. Saved: `run.xp`, `run.levelStart`, `run.levelEnd`; `xpBase` is dropped when the run ends. The "Experience" row (after "Wipes", grey "(Lvl 31–32)" on a level-up; no arrow - the bundled fonts have none) is hidden without XP (max level, XP locked, runs before 1.1.0). Thousands separator per locale (`THOUSANDS_SEP`, `Parse.Thousands`).
 
 Roll and loot lines: the item argument of a global string is matched as a whole item link (`Parse.ITEM_CAPTURE`), not `(.-)` – item names can contain the format's own words (deDE "Wurf für Gold: %d für %s von %s" with [Mantel von Doan], 1.0.1). Names with `|`, `[` or `]` are never players (`Parse.IsBadName`, part of `Run.IsPlaceholder`); `Run.RepairNames` fixes runs saved before 1.0.1 on load (suffix match against the run's clean names, otherwise dropped).
 
@@ -79,7 +81,7 @@ Rare elites (`rare = true` in the dungeon data, always optional): they have no e
 
 Secret values: in instances Forever seals some values (nameplate/target GUIDs in combat, some chat lines), like Retail. Touching them is blocked and logged as taint. Event arguments that are sealed arrive as nil (dispatcher in `Core.lua`), unit function results go through `ns.Plain`, `Parse.Match`/`Parse.CreatureGUID` skip them, and the dead-boss check runs only out of combat (again on `PLAYER_REGEN_ENABLED` for target and nameplates).
 
-Highlights (`Run.Highlights`): candidates fastest boss, toughest boss (most wipes, else longest fight), most loot, most deaths, luckiest roll, unlucky (need rolls, never won), best item; each gets a 0-100 score for how remarkable it is, the 4 best are shown (ties: that order). The facts box is as tall as its content, the highlights box takes the rest.
+Fun facts (called "Highlights" until 1.1.0; code still `Run.Highlights`, `FACT_HIGHLIGHTS`): candidates fastest boss, toughest boss (most wipes, else longest fight), most loot, most deaths, luckiest roll, unlucky (need rolls, never won), best item; each gets a 0-100 score for how remarkable it is, the 4 best are shown (ties: that order). The facts box is as tall as its content, the fun facts box takes the rest.
 
 `/recap demo` shows the success moment with a made-up Deadmines run (`UI/Demo.lua`); nothing is saved.
 
@@ -129,7 +131,7 @@ Dev/Probe.lua       hidden developer probe: /recap probe, /recap sounds, /recap 
 UI/Fonts.lua        font objects: game font (skin "blizzard", options), Philosopher/Noto Sans (skin "recap"), Cinzel (banner title)
 UI/Widgets.lua      skins (native Blizzard templates with fallbacks / dark & gold), dropdown look, colours, Escape handling, popup menu
 UI/Banner.lua       success sound + banner, then the recap (after combat)
-UI/Recap.lua        recap window, one per skin (bosses & loot, run facts, highlights box) with tooltips
+UI/Recap.lua        recap window, one per skin (bosses & loot, run facts, fun facts box) with tooltips
 UI/Options.lua      options page (Settings → AddOns, fallback window; in combat it opens after the fight)
 UI/Minimap.lua      minimap button (LibDataBroker launcher + LibDBIcon, RunRecapDB.minimap)
 Media/Icon.tga      addon icon (minimap button, window portrait, addon list) - tools/make_icon.py from docs/curseforge/icon.svg
