@@ -66,6 +66,7 @@ Bug reports and ideas: [GitHub Issues](https://github.com/Ibona93/RunRecap/issue
 - Earlier runs: a dropdown at the top right of the recap lists your saved runs (newest first, with date, time and duration); pick one to open it in the same window. With "Show runs of all characters" it lists every character's runs with the name in class colour. Long lists scroll with the mouse wheel.
 - Experience: new row "Experience" in the run facts – the experience you gained inside the dungeon, with level-ups (e.g. "+18,430 (Lvl 21–22)"). Hidden at max level and for runs recorded before 1.1.0.
 - "Highlights" are now called "Fun facts".
+- Fixed: two characters with the same first name (e.g. "Ibona Lightgrave" and "Ibona Hexfang") were treated as one character, so one saw the other's runs. Runs are now told apart per character (old runs by first name and class) and show the full name.
 
 ### 1.0.2 (25.11.2026)
 - Runs per character: `/recap` and the minimap button show the last run of the character you are playing, no longer your main's run on an alt. Runs from before 1.0.2 are shown for every character. The last 20 runs are kept per character.

@@ -577,7 +577,7 @@ function Recap.Render()
 	-- 1.0.2: the character, if runs of all characters are shown or the run is someone else's
 	local who = ""
 	if run.char and run.char.name and ((ns.db and ns.db.allChars) or ns.Run.IsForeign(run, ns.Run.MyChar())) then
-		who = " · " .. W.ColorName(run.char.name, run.char.class)
+		who = " · " .. W.ColorName(ns.Run.CharName(run), run.char.class)
 	end
 	frame.Sub:SetText(("%s · %s%s%s"):format(state, ns.Parse.Clock(s.duration), when ~= "" and (" · " .. when) or "", who))
 	local count = #ns.Run.History()
@@ -649,7 +649,7 @@ function Recap.RunItems()
 	local all = ns.db and ns.db.allChars
 	for _, run in ipairs(ns.Run.History()) do
 		local text = run.name or "?"
-		if all and run.char and run.char.name then text = text .. " · " .. W.ColorName(run.char.name, run.char.class) end
+		if all and run.char and run.char.name then text = text .. " · " .. W.ColorName(ns.Run.CharName(run), run.char.class) end
 		local when = date and run.date and date(l.RUN_LIST_DATE, run.date) or ""
 		local duration = ns.Parse.Clock(run.completedAt or ns.Run.Elapsed(run))
 		items[#items + 1] = {

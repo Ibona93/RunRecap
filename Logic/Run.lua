@@ -13,7 +13,8 @@ The run: one visit to a dungeon instance, from entering it until it ends.
     that, because the end boss's loot is rolled for afterwards
   * finished runs that were completed go to RunRecapDB.runs (last 20 per character); others
     are dropped
-  * 1.0.2: every run remembers its character (run.char = { name, realm, class }). The recap,
+  * 1.0.2: every run remembers its character (run.char = { name, realm, class }; 1.1.0: + guid,
+    full - Forever gives only first names, see Run.MyChar). The recap,
     /recap and the minimap button show the last run of the logged-in character; runs recorded
     before 1.0.2 have no character and count for every character. Option "runs of all
     characters" (RunRecapDB.allChars) shows the account's last run as before. A run in
@@ -70,30 +71,72 @@ local function db() return ns.db end
 -- Characters (1.0.2)
 -------------------------------------------------------------------------------
 
--- The logged-in character: { name, realm, class } or nil (API missing / sealed).
+--[[
+The logged-in character: { name, realm, class, guid } or nil (API missing / sealed).
+1.1.0 (Felix 29.11.2026): Forever's UnitName gives only the first name and the realm is empty,
+so two characters "Ibona Lightgrave" (paladin) and "Ibona Hexfang" (warlock) were one. The
+player GUID is unique per character; runs without it (1.0.2) are told apart by first name +
+class and get the GUID when their character logs in (Run.AdoptOldRuns).
+]]
 function Run.MyChar()
 	local name = ns.Plain(UnitName and UnitName("player"))
 	if type(name) ~= "string" or name == "" then return nil end
 	local realm = ns.Plain(GetRealmName and GetRealmName())
 	local class = UnitClass and ns.Plain(select(2, UnitClass("player")))
-	return { name = ns.Parse.ShortName(name), realm = type(realm) == "string" and realm or nil,
-		class = type(class) == "string" and class or nil }
+	local guid = UnitGUID and ns.Plain(UnitGUID("player"))
+	return { name = ns.Parse.ShortName(name), realm = type(realm) == "string" and realm ~= "" and realm or nil,
+		class = type(class) == "string" and class or nil, guid = type(guid) == "string" and guid ~= "" and guid or nil }
 end
 
--- Key of a character ("Name-Realm"); "" for runs without a character (recorded before 1.0.2).
+-- Same character? GUIDs if both have one, else first name + class (class unknown: name only).
+function Run.SameChar(a, b)
+	if type(a) ~= "table" or type(b) ~= "table" then return false end
+	if a.guid and b.guid then return a.guid == b.guid end
+	if a.name ~= b.name then return false end
+	return not a.class or not b.class or a.class == b.class
+end
+
+-- Key of a character (GUID, else "Name-Realm-Class"); "" for runs without a character (before 1.0.2).
 function Run.CharKey(char)
 	if type(char) ~= "table" or not char.name then return "" end
-	return char.name .. "-" .. (char.realm or "")
+	if char.guid then return "G:" .. char.guid end
+	return char.name .. "-" .. (char.realm or "") .. "-" .. (char.class or "")
 end
 
 -- Run of this very character (not untagged).
 function Run.IsOwn(run, me)
-	return run ~= nil and run.char ~= nil and me ~= nil and Run.CharKey(run.char) == Run.CharKey(me)
+	return run ~= nil and run.char ~= nil and me ~= nil and Run.SameChar(run.char, me)
 end
 
 -- Run of another character (untagged runs belong to nobody, so: false).
 function Run.IsForeign(run, me)
-	return run ~= nil and run.char ~= nil and me ~= nil and Run.CharKey(run.char) ~= Run.CharKey(me)
+	return run ~= nil and run.char ~= nil and me ~= nil and not Run.SameChar(run.char, me)
+end
+
+-- Runs of this character from 1.0.2 (no GUID yet, same first name + class) get its GUID, so
+-- they count as one character with the new runs (history limit, comparisons). 1.1.0
+function Run.AdoptOldRuns(me)
+	local d = db()
+	if not d or not me or not me.guid or not me.class then return end
+	local function adopt(run)
+		local c = run and run.char
+		if type(c) == "table" and not c.guid and c.name == me.name and c.class == me.class then c.guid = me.guid end
+	end
+	for _, run in ipairs(d.runs or {}) do adopt(run) end
+	adopt(d.currentRun)
+end
+
+-- Display name of a run's character: full name if known ("Ibona Lightgrave"), else the first name.
+function Run.CharName(run)
+	local c = run and run.char
+	if type(c) ~= "table" or not c.name then return nil end
+	if c.full then return c.full end
+	local full = run.alias and run.alias[c.name]
+	if type(full) == "string" and full:sub(1, #c.name + 1) == c.name .. " " then return full end
+	for p in pairs(run.players or {}) do
+		if type(p) == "string" and p:sub(1, #c.name + 1) == c.name .. " " then return p end
+	end
+	return c.name
 end
 
 -- Shown for this character: own runs and untagged old runs; all runs with the option on.
@@ -191,6 +234,10 @@ function Run.End(reason)
 	run.endReason = reason
 	run.loot = nil
 	run.xpBase = nil
+	if run.char and not run.char.full then
+		local full = Run.CharName(run)
+		if full ~= run.char.name then run.char.full = full end
+	end
 	if run.completed then
 		if run.pausedAt then run.pausedAt = nil end
 		run.state = "finished"
@@ -291,6 +338,7 @@ last seen: after 30 minutes it is over.
 ]]
 function Run.OnLogin(now)
 	now = now or ns.Now()
+	Run.AdoptOldRuns(Run.MyChar())
 	local run = Run.Current()
 	if not run then return end
 	if run.state == "active" then

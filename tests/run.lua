@@ -737,8 +737,8 @@ do
 	R.TrimHistory(d.runs)
 	local count = {}
 	for _, r in ipairs(d.runs) do local k = R.CharKey(r.char) count[k] = (count[k] or 0) + 1 end
-	check("history: 20 for the twink, the main's 5 and the old one stay", count["Twinky-Forever"] == 20
-		and count["Ibona-Forever"] == 5 and count[""] == 1 and d.runs[#d.runs].name == "Twink 25", tostring(#d.runs))
+	check("history: 20 for the twink, the main's 5 and the old one stay", count["Twinky-Forever-PRIEST"] == 20
+		and count["Ibona-Forever-WARLOCK"] == 5 and count[""] == 1 and d.runs[#d.runs].name == "Twink 25", tostring(#d.runs))
 
 	-- a run in progress of another character: left alone outside, over when entering an instance
 	d.runs = {}
@@ -875,6 +875,51 @@ do
 	R.OnInstanceReset(false)
 	check("completed run + reset: in the history", d.runs[#d.runs] == again and d.currentRun == nil)
 	_G.RunRecapDB = nil
+end
+
+print("Same first name, different characters (1.1.0)")
+do
+	local R = ns.Run
+	local class, guid = "PALADIN", "Player-1-0000AAAA"
+	_G.UnitName = function(u) if u == "player" then return "Ibona" end end
+	_G.UnitClass = function(u) if u == "player" then return "X", class end end
+	_G.GetRealmName = function() return "" end
+	_G.UnitGUID = function(u) if u == "player" then return guid end end
+	-- two runs of 1.0.2 (no GUID): the paladin's
+	local function old(name) return { name = name, completed = true, players = { ["Ibona Lightgrave"] = "PALADIN" },
+		alias = { Ibona = "Ibona Lightgrave" }, char = { name = "Ibona", realm = "", class = "PALADIN" } } end
+	_G.RunRecapDB = { runs = { old("Kloster"), old("Kral") } }
+	ns.InitDB()
+	local d = ns.db
+	check("MyChar: GUID, empty realm = nil", R.MyChar().guid == guid and R.MyChar().realm == nil)
+	-- the warlock "Ibona Hexfang" logs in
+	class, guid = "WARLOCK", "Player-1-0000BBBB"
+	R.OnLogin(100)
+	check("warlock Ibona: the paladin Ibona's old runs are not hers", R.Latest() == nil and #R.History() == 0
+		and d.runs[1].char.guid == nil)
+	d.allChars = true
+	check("warlock, all characters: shown with the full name", #R.History() == 2 and R.CharName(d.runs[2]) == "Ibona Lightgrave")
+	d.allChars = false
+	local run = R.New(389, "Ragefireabgrund", 200)
+	run.players["Ibona Hexfang"] = "WARLOCK"
+	run.alias = { Ibona = "Ibona Hexfang" }
+	run.completed = true
+	R.End("test")
+	check("warlock's new run: her GUID, full name saved", run.char.guid == "Player-1-0000BBBB" and run.char.full == "Ibona Hexfang")
+	check("warlock: only her run", R.Latest() == run and #R.History() == 1)
+	-- the paladin logs in: his old runs get his GUID
+	class, guid = "PALADIN", "Player-1-0000AAAA"
+	R.OnLogin(300)
+	check("paladin: old runs adopted (his GUID), the warlock's not", d.runs[1].char.guid == "Player-1-0000AAAA"
+		and d.runs[2].char.guid == "Player-1-0000AAAA" and run.char.guid == "Player-1-0000BBBB")
+	check("paladin: his two runs, newest first", #R.History() == 2 and R.History()[1] == d.runs[2] and R.Latest() == d.runs[2])
+	check("keys: one per character", R.CharKey(d.runs[1].char) == R.CharKey(d.runs[2].char)
+		and R.CharKey(d.runs[1].char) ~= R.CharKey(run.char))
+	-- same first name and class without GUIDs: can't be told apart (accepted)
+	check("no GUIDs: first name + class decide", R.SameChar({ name = "A", class = "MAGE" }, { name = "A", class = "MAGE" })
+		and not R.SameChar({ name = "A", class = "MAGE" }, { name = "A", class = "ROGUE" })
+		and R.SameChar({ name = "A" }, { name = "A", class = "ROGUE" }))
+	_G.UnitName, _G.UnitClass, _G.GetRealmName, _G.UnitGUID, _G.RunRecapDB = nil, nil, nil, nil, nil
 end
 
 print("Experience per run (1.1.0)")

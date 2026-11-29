@@ -66,6 +66,7 @@ Fehler und Ideen: [GitHub Issues](https://github.com/Ibona93/RunRecap/issues). T
 - Frühere Runs: Ein Auswahlfeld oben rechts in der Übersicht listet deine gespeicherten Runs (neueste zuerst, mit Datum, Uhrzeit und Dauer); ein Klick öffnet den Run im selben Fenster. Mit „Runs aller Charaktere anzeigen“ stehen alle Charaktere drin, mit Namen in Klassenfarbe. Lange Listen scrollen mit dem Mausrad.
 - Erfahrung: neue Zeile „Erfahrung“ in den Fakten zum Run – die im Dungeon gewonnene Erfahrung samt Level-ups (z. B. „+18.430 (Lvl 21–22)“). Auf Max-Level und bei Runs von vor 1.1.0 ausgeblendet.
 - Die „Highlights“ heißen jetzt „Fun Facts“.
+- Behoben: Zwei Charaktere mit gleichem Vornamen (z. B. „Ibona Lightgrave“ und „Ibona Hexfang“) galten als ein Charakter, einer sah die Runs des anderen. Runs werden jetzt pro Charakter getrennt (alte Runs über Vorname und Klasse) und zeigen den vollen Namen.
 
 ### 1.0.2 (25.11.2026)
 - Runs pro Charakter: `/recap` und der Minimap-Button zeigen den letzten Run des Charakters, den du gerade spielst – auf dem Twink nicht mehr den Run deines Mains. Runs von vor 1.0.2 werden bei jedem Charakter gezeigt. Gespeichert werden die letzten 20 Runs pro Charakter.
