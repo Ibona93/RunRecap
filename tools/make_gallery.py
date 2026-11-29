@@ -1,4 +1,5 @@
-# CurseForge gallery (1920x1080) from Felix's screenshots (/recap shot, English client, 24.11.2026).
+# CurseForge gallery (1920x1080) from Felix's screenshots (/recap shot, English client, 24.11.2026;
+# 2-recap new for 1.1.0 on 29.11.2026).
 # The screenshot paths point to the session uploads; swap them for new screenshots.
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageEnhance
 U = "/mnt/user-data/uploads/"
@@ -53,8 +54,8 @@ text_center(d, 40, "Run Recap Forever", HEAD, GOLD)
 text_center(d, 122, "Your dungeon run at a glance – right after the last boss", SUB, LIGHT)
 img.save("/home/claude/gallery/1-banner.png", optimize=True)
 
-slide("2-recap", "693f4d72-image.png", None, "Every boss. Every drop.",
-      "Kill time, fight length and who got what – plus your gold, deaths and highlights")
+slide("2-recap", "3909f47e-image.png", None, "Every boss. Every drop.",
+      "Kill time, fight length and who got what – plus experience, gold, deaths and fun facts")  # 1.1.0, Wailing Caverns 29.11.2026
 slide("3-item", "10f4cccd-image.png", (40, 200, 1105, 1100), "Where did it drop?",
       "Hover an item: who looted it and which boss it came from")
 slide("4-rolls", "a3aefdff-image.png", (95, 235, 1640, 940), "Every roll",
