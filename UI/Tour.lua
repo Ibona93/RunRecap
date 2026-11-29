@@ -154,6 +154,7 @@ function DRAW.facts(p)
 	local sum = ns.Run.Summary(run, false)
 	local coins = ns.Parse.Coins
 	local WHITE, YELLOW, GREENV = { 1, 1, 1 }, { 1, 0.85, 0.2 }, { 0.25, 1, 0.25 }
+	local GREYHEX = "|cff9e9e9e" -- 1.1.0: level-up in the XP row (one death row less, same height)
 
 	local facts = box(p, 12, -6, 246, 158, { 0.09, 0.07, 0.05, 0.85 }, { 0.45, 0.36, 0.2 })
 	local y = -7
@@ -173,6 +174,10 @@ function DRAW.facts(p)
 	row(L.FACT_DURATION, ns.Parse.Clock(sum.duration))
 	row(L.FACT_BOSSES, sum.done .. "/" .. sum.total, GREENV)
 	row(L.FACT_WIPES, tostring(sum.wipes), YELLOW)
+	if sum.xp then
+		local lv = sum.levelFrom and (" " .. GREYHEX .. L.XP_LEVELS:format(sum.levelFrom, sum.levelTo) .. "|r") or ""
+		row(L.FACT_XP, "+" .. ns.Parse.Thousands(sum.xp) .. lv)
+	end
 	sep()
 	row(L.FACT_GOLD, "+ " .. coins(sum.money))
 	row(L.FACT_VENDOR, "+ " .. coins(sum.vendor))
@@ -182,7 +187,7 @@ function DRAW.facts(p)
 	row(L.FACT_DEATHS, "")
 	local shown = 0
 	for _, d in ipairs(sum.deaths) do
-		if shown < 2 then row(name(d.name, run.players[d.name]), tostring(d.n), WHITE, WHITE) shown = shown + 1 end
+		if shown < 1 then row(name(d.name, run.players[d.name]), tostring(d.n), WHITE, WHITE) shown = shown + 1 end
 	end
 	if sum.noDeaths[1] then row(name(sum.noDeaths[1], run.players[sum.noDeaths[1]]), "0", GREENV, WHITE) end
 

@@ -137,6 +137,21 @@ local function sampleRepair(reset)
 	if run then ns.Run.OnRepairSample(run, ns.RepairCosts(), reset) end
 end
 
+-- Experience bar sample for the run (1.1.0): counts only inside the run's dungeon.
+local function sampleXP(newLevel)
+	local run = ns.Run.Current()
+	if not run or not UnitXP or not UnitXPMax or not UnitLevel then return end
+	local xp, max = ns.Plain(UnitXP("player")), ns.Plain(UnitXPMax("player"))
+	local level = ns.Plain(UnitLevel("player"))
+	if type(level) == "number" and type(newLevel) == "number" and newLevel > level then level = newLevel end
+	local inside = false
+	if GetInstanceInfo then
+		local _, instanceType, _, _, _, _, _, mapID = GetInstanceInfo()
+		inside = instanceType ~= nil and instanceType ~= "none" and mapID == run.mapID
+	end
+	ns.Run.OnXPSample(run, xp, max, level, inside)
+end
+
 local function classOfGUID(guid)
 	if type(guid) ~= "string" or not GetPlayerInfoByGUID then return nil end
 	local _, class = ns.TryCall(GetPlayerInfoByGUID, guid)
@@ -276,6 +291,7 @@ ns.Run.onChange = function(run)
 	if run then run.lastSeen = ns.Now() end
 	if ns.Recap and ns.Recap.OnRunChanged then ns.Recap.OnRunChanged(run) end
 end
+ns.Run.onStart = function() sampleXP() end
 ns.Run.onComplete = function(run, wing)
 	if ns.Banner and ns.Banner.Celebrate then ns.Banner.Celebrate(run, wing) end
 end
@@ -294,13 +310,22 @@ function handlers.PLAYER_ENTERING_WORLD(isLogin, isReload)
 	ns.Run.OnZone(zoneWithGroup())
 	updateRoster()
 	sampleRepair()
+	sampleXP()
 end
 
 function handlers.ZONE_CHANGED_NEW_AREA()
 	ns.Run.OnZone(zoneWithGroup())
 	updateRoster()
 	sampleRepair()
+	sampleXP()
 end
+
+-- experience (1.1.0): only the XP bar, no chat lines
+function handlers.PLAYER_XP_UPDATE(unit)
+	if unit and unit ~= "player" then return end
+	sampleXP()
+end
+function handlers.PLAYER_LEVEL_UP(level) sampleXP(level) end
 
 -- repair costs: durability changes count, gear changes and repairs only move the base
 function handlers.UPDATE_INVENTORY_DURABILITY() sampleRepair() end

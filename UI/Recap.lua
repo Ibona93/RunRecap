@@ -436,6 +436,12 @@ local function renderFacts(run, s)
 		row(l.FACT_DURATION, ns.Parse.Clock(s.duration), nil, { gap = 4 })
 		row(l.FACT_BOSSES, ("%d/%d"):format(s.done, s.total), s.done >= s.total and W.GREEN or W.YELLOW, { gap = 4 })
 		row(l.FACT_WIPES, tostring(s.wipes), s.wipes == 0 and W.GREEN or W.YELLOW, { gap = 4 })
+		-- 1.1.0: experience, hidden without XP (max level, XP locked, runs before 1.1.0)
+		if s.xp then
+			local value = "+" .. ns.Parse.Thousands(s.xp)
+			if s.levelFrom then value = value .. " " .. W.Colored(l.XP_LEVELS:format(s.levelFrom, s.levelTo), W.GREY) end
+			row(l.FACT_XP, value, nil, { gap = 4 })
+		end
 
 		-- money: own looted gold + vendor value of own loot - repair costs = balance
 		separator(box.Separator)

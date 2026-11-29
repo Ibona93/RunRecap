@@ -877,5 +877,60 @@ do
 	_G.RunRecapDB = nil
 end
 
+print("Experience per run (1.1.0)")
+do
+	local R = ns.Run
+	_G.RunRecapDB = nil
+	ns.InitDB()
+	local inside = { inInstance = true, instanceType = "party", mapID = 389, name = "Ragefireabgrund" }
+	local run = R.OnZone(inside, 1000)
+	R.OnXPSample(run, 1000, 20000, 15, true)
+	check("first sample: only the base", run.xp == nil and run.levelStart == 15)
+	R.OnXPSample(run, 1450, 20000, 15, true)
+	R.OnXPSample(run, 2000, 20000, 15, true)
+	check("kills add up", run.xp == 1000)
+	R.OnXPSample(run, 2600, 20000, 15, false)
+	check("outside / not counting: base moves, nothing counted", run.xp == 1000 and run.xpBase.xp == 2600)
+	R.Pause(run, 1100)
+	R.OnXPSample(run, 3000, 20000, 15, true)
+	check("paused run: nothing counted", run.xp == 1000)
+	R.Resume(run, 1200)
+	R.OnXPSample(run, 19500, 20000, 15, true)
+	R.OnXPSample(run, 700, 21500, 16, true)
+	check("level-up: rest of the old level + new bar", run.xp == 1000 + 16500 + 500 + 700 and run.levelEnd == 16)
+	R.OnXPSample(run, 900, 21500, 16, true)
+	check("after the level-up: normal again", run.xp == 18900)
+	-- UnitLevel still old for a moment, bar already down
+	R.OnXPSample(run, 21400, 21500, 16, true)
+	R.OnXPSample(run, 300, 23000, 16, true)
+	check("level-up with the old level: still a level-up", run.xp == 18900 + 20500 + 100 + 300 and run.levelEnd == 17
+		and run.xpBase.level == 17)
+	R.OnXPSample(run, 500, 23000, 17, true)
+	check("then the new level reported: no double count", run.xp == 39800 + 200 and run.levelEnd == 17)
+	R.OnXPSample(run, nil, 23000, 17, true)
+	check("sealed value: ignored", run.xp == 40000)
+	local s = R.Summary(run, false)
+	check("summary: xp and levels", s.xp == 40000 and s.levelFrom == 15 and s.levelTo == 17)
+	run.completed = true
+	R.End("test")
+	check("ended run: no XP base saved", run.xpBase == nil and run.xp == 40000)
+
+	local maxed = R.OnZone(inside, 5000)
+	R.OnXPSample(maxed, 0, 0, 60, true)
+	R.OnXPSample(maxed, 0, 0, 60, true)
+	check("max level: no XP row", R.Summary(maxed, false).xp == nil)
+	maxed.xp = nil
+	maxed.levelStart = nil
+	check("old run without XP: no XP row", R.Summary(maxed, false).xp == nil)
+	maxed.xp, maxed.levelStart, maxed.levelEnd = 800, 30, 30
+	local s2 = R.Summary(maxed, false)
+	check("XP without level-up: no levels", s2.xp == 800 and s2.levelFrom == nil)
+
+	check("thousands: 18,430 / 18.430 / 1 234 567 / 999", ns.Parse.Thousands(18430, ",") == "18,430"
+		and ns.Parse.Thousands(18430, ".") == "18.430" and ns.Parse.Thousands(1234567, " ") == "1 234 567"
+		and ns.Parse.Thousands(999, ".") == "999" and ns.Parse.Thousands(100000, ".") == "100.000")
+	_G.RunRecapDB = nil
+end
+
 print(("\n%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

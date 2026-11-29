@@ -422,7 +422,8 @@ do
 		and lines:find("Thorgar|r|0", 1, true) ~= nil, lines)
 	check("facts: gold, vendor value, repairs, balance", lines:find("Händlerwert|+ 2", 1, true) ~= nil
 		and lines:find("Reparatur|– 1", 1, true) ~= nil and lines:find("Bilanz|5", 1, true) ~= nil, lines)
-	check("facts box sized to its content", (rawget(f2.Facts, "__h") or 0) > 100 and (rawget(f2.Facts, "__h") or 999) < 300)
+	check("facts: XP row after wipes with level-up (1.1.0)", lines:find("Wipes|1\nErfahrung|+18.430 |cff9e9e9e(Lvl 21–22)|r", 1, true) ~= nil, lines)
+	check("facts box sized to its content", (rawget(f2.Facts, "__h") or 0) > 100 and (rawget(f2.Facts, "__h") or 999) <= 314)
 	local panel = ns.Options.Panel()
 	ok, err = pcall(panel.SkinDrop.__scripts.OnClick, panel.SkinDrop)
 	check("skin dropdown opens the popup list", ok, err)

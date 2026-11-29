@@ -282,6 +282,17 @@ function Parse.Clock(seconds)
 	return ("%d:%02d"):format(m, s)
 end
 
+-- 18430 -> "18,430" / "18.430" (separator from the locale, THOUSANDS_SEP; 1.1.0)
+function Parse.Thousands(n, sep)
+	n = math.floor(tonumber(n) or 0)
+	sep = sep or (ns.L and ns.L.THOUSANDS_SEP) or ","
+	if sep == "THOUSANDS_SEP" then sep = "," end
+	local s = tostring(math.abs(n))
+	local out = s:reverse():gsub("(%d%d%d)", "%1" .. sep:reverse()):reverse()
+	if out:sub(1, #sep) == sep then out = out:sub(#sep + 1) end
+	return (n < 0 and "-" or "") .. out
+end
+
 -- seconds -> "m:ss" also past an hour ("66:12") - for narrow columns
 function Parse.Minutes(seconds)
 	seconds = math.max(0, math.floor((seconds or 0) + 0.5))

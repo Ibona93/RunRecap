@@ -40,6 +40,7 @@ function Demo.Run()
 		deaths = { Mirela = 2, Kesh = 1 }, deadNow = {},
 		players = { Kesh = "ROGUE", Mirela = "PRIEST", Thorgar = "WARRIOR", Lyss = "MAGE", Bram = "HUNTER" },
 		money = 41387, vendor = 23510, repair = 12040,
+		xp = 18430, levelStart = 21, levelEnd = 22, -- 1.1.0
 		items = {
 			item(5187, 3, "Rhahk'Zor's Hammer", "Thorgar", 1, true,
 				{ historyID = 1, rolls = { Thorgar = { choice = "need", value = 64 }, Kesh = { choice = "greed", value = 90 } } }),

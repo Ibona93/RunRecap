@@ -55,7 +55,7 @@ Run.PAUSE_LIMIT = 30 * 60 -- outside alive this long ends the run
 Run.HISTORY = 20          -- finished runs kept
 Run.MIN_QUALITY = 2       -- green
 
--- Callbacks, set by Core/UI: Run.onChange(run), Run.onComplete(run, wing)
+-- Callbacks, set by Core/UI: Run.onChange(run), Run.onComplete(run, wing), Run.onStart(run)
 local function changed(run)
 	if Run.onChange then Run.onChange(run) end
 end
@@ -160,6 +160,7 @@ function Run.New(mapID, name, now)
 		char = Run.MyChar(), -- 1.0.2: { name, realm, class } of the character who ran it
 	}
 	d.currentRun = run
+	if Run.onStart then Run.onStart(run) end -- 1.1.0: XP base at the start
 	ns.Debug("run started: " .. tostring(name) .. " (" .. tostring(mapID) .. ")")
 	changed(run)
 	return run
@@ -189,6 +190,7 @@ function Run.End(reason)
 	d.currentRun = nil
 	run.endReason = reason
 	run.loot = nil
+	run.xpBase = nil
 	if run.completed then
 		if run.pausedAt then run.pausedAt = nil end
 		run.state = "finished"
@@ -983,6 +985,37 @@ function Run.OnMoney(run, copper)
 	changed(run)
 end
 
+--[[
+Experience (1.1.0, Felix 25.11.2026): only from the XP bar (PLAYER_XP_UPDATE, PLAYER_LEVEL_UP),
+no chat lines (they can be sealed in instances). Each sample { xp, max, level } is compared with
+the last one (run.xpBase); the difference counts while the run is active and the player is in its
+dungeon (`counting`), otherwise only the base moves (pauses, ghost run outside). A level-up adds
+the rest of the old level plus the new bar. Saved: run.xp, run.levelStart, run.levelEnd.
+]]
+function Run.OnXPSample(run, xp, max, level, counting)
+	if not run or type(xp) ~= "number" or type(max) ~= "number" or type(level) ~= "number" then return end
+	local base = run.xpBase
+	run.xpBase = { xp = xp, max = max, level = level }
+	if not base then
+		run.levelStart = run.levelStart or level
+		return
+	end
+	local gained, newLevel = 0, level
+	if level > base.level or (level == base.level and xp < base.xp) then
+		-- level-up (UnitLevel may still show the old level for a moment: the bar went down)
+		gained = math.max(0, base.max - base.xp) + xp
+		newLevel = math.max(level, base.level + 1)
+		run.xpBase.level = newLevel
+	elseif level == base.level then
+		gained = xp - base.xp
+	end
+	if not counting or run.state ~= "active" or gained <= 0 then return end
+	run.xp = (run.xp or 0) + gained
+	run.levelStart = run.levelStart or base.level
+	run.levelEnd = newLevel
+	changed(run)
+end
+
 -------------------------------------------------------------------------------
 -- Summary for the recap window
 -------------------------------------------------------------------------------
@@ -1043,6 +1076,12 @@ function Run.Summary(run, showGreen)
 	s.vendor = run.vendor or 0
 	s.repair = run.repair or 0
 	s.balance = s.money + s.vendor - s.repair
+	-- 1.1.0: experience; nil (row hidden) at max level, XP locked or in runs before 1.1.0
+	if type(run.xp) == "number" and run.xp > 0 then
+		s.xp = run.xp
+		local from, to = run.levelStart, run.levelEnd
+		if type(from) == "number" and type(to) == "number" and to > from then s.levelFrom, s.levelTo = from, to end
+	end
 
 	s.deaths, s.noDeaths = {}, {}
 	for name, n in pairs(run.deaths) do
