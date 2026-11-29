@@ -216,6 +216,21 @@ function Run.Latest(me)
 	return nil
 end
 
+-- Runs for the dropdown (1.1.0): what Run.Latest picks from, newest first - the completed
+-- current run, then the saved ones; own + untagged, or all with the option on.
+function Run.History(me)
+	local d = db()
+	local list = {}
+	if not d then return list end
+	me = me or Run.MyChar()
+	local cur = d.currentRun
+	if cur and cur.completed and Run.Visible(cur, me) then list[1] = cur end
+	for i = #(d.runs or {}), 1, -1 do
+		if Run.Visible(d.runs[i], me) then list[#list + 1] = d.runs[i] end
+	end
+	return list
+end
+
 -- Any saved run at all (of any character)? Tells "no run with this character" from "no run yet".
 function Run.HasAny()
 	local d = db()

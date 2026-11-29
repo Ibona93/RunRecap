@@ -30,6 +30,8 @@ local HL_ICONS = {
 }
 -- bottom bar: buttons 10 px from the edge (as the boxes from the sides), 10 px below the boxes
 local MARGIN, BUTTON_H = 10, 22
+-- runs dropdown in the header (1.1.0): width, top, rows before the list scrolls
+local RUNS_W, RUNS_Y, RUNS_ROWS = 232, 36, 15
 local BOTTOM = MARGIN + BUTTON_H + MARGIN
 local RIGHT_H = HEIGHT - TOP - BOTTOM -- facts + gap + highlights
 local HL_H = 30 + 4 * 37 + 6       -- highlights box: header + 4 compact rows
@@ -578,6 +580,9 @@ function Recap.Render()
 		who = " · " .. W.ColorName(run.char.name, run.char.class)
 	end
 	frame.Sub:SetText(("%s · %s%s%s"):format(state, ns.Parse.Clock(s.duration), when ~= "" and (" · " .. when) or "", who))
+	local count = #ns.Run.History()
+	frame.Runs:SetValue(l.EARLIER_RUNS:format(count))
+	frame.Runs:SetActive(count > 0)
 
 	local y = 0
 	for _, entry in ipairs(s.bosses) do
@@ -630,6 +635,30 @@ function Recap.Render()
 	content:SetHeight(math.max(y, 10))
 	renderFacts(run, s)
 	if hovered and hovered:IsShown() and hovered.Refresh then hovered.Refresh(hovered) end
+end
+
+-------------------------------------------------------------------------------
+-- Earlier runs (1.1.0)
+-------------------------------------------------------------------------------
+
+-- Popup entries: dungeon (+ character with the option on), right "date time · duration";
+-- the shown run is checked. Choosing one shows it in the same window.
+function Recap.RunItems()
+	local l = L()
+	local items = {}
+	local all = ns.db and ns.db.allChars
+	for _, run in ipairs(ns.Run.History()) do
+		local text = run.name or "?"
+		if all and run.char and run.char.name then text = text .. " · " .. W.ColorName(run.char.name, run.char.class) end
+		local when = date and run.date and date(l.RUN_LIST_DATE, run.date) or ""
+		local duration = ns.Parse.Clock(run.completedAt or ns.Run.Elapsed(run))
+		items[#items + 1] = {
+			kind = "button", text = text, right = (when ~= "" and (when .. " · ") or "") .. duration,
+			checked = frame ~= nil and frame.run == run,
+			fn = function() Recap.Show(run) end,
+		}
+	end
+	return items
 end
 
 -------------------------------------------------------------------------------
@@ -701,10 +730,17 @@ local function create(skin)
 	else
 		frame.Dungeon:SetPoint("TOPLEFT", frame.Title, "BOTTOMLEFT", 0, -2)
 	end
-	frame.Dungeon:SetPoint("RIGHT", frame, "RIGHT", -40, 0)
+	frame.Dungeon:SetPoint("RIGHT", frame, "RIGHT", -(MARGIN + RUNS_W + 12), 0)
 	frame.Dungeon:SetWordWrap(false)
 	frame.Sub = W.Text(frame, ns.Fonts.Text(11), W.GREY)
 	frame.Sub:SetPoint("TOPLEFT", frame.Dungeon, "BOTTOMLEFT", 0, -3)
+	frame.Sub:SetPoint("RIGHT", frame, "RIGHT", -(MARGIN + RUNS_W + 12), 0)
+	frame.Sub:SetWordWrap(false)
+
+	-- 1.1.0: earlier runs (Felix, 25./29.11.2026), right of the dungeon name, list as our own popup
+	frame.Runs = W.Dropdown(frame, RUNS_W, function() return Recap.RunItems() end, skin,
+		{ maxRows = RUNS_ROWS, alignRight = true, maxWidth = 420 })
+	frame.Runs:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -MARGIN, -RUNS_Y)
 
 	local left = W.SkinInset(frame, skin)
 	left:SetPoint("TOPLEFT", 10, -TOP)

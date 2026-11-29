@@ -36,6 +36,8 @@ ns.RegisterLocale("deDE", {
 	FACT_XP = "Erfahrung",
 	XP_LEVELS = "(Lvl %d–%d)",
 	THOUSANDS_SEP = ".",
+	EARLIER_RUNS = "Frühere Runs (%d)",
+	RUN_LIST_DATE = "%d.%m. %H:%M",
 	FACT_GOLD = "Gold",
 	FACT_DEATHS = "Tode",
 	NO_DEATHS = "niemand gestorben",

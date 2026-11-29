@@ -36,6 +36,8 @@ ns.RegisterLocale("zhTW", {
 	FACT_XP = "經驗值",
 	XP_LEVELS = "(等級 %d–%d)",
 	THOUSANDS_SEP = ",",
+	EARLIER_RUNS = "以往記錄 (%d)",
+	RUN_LIST_DATE = "%m/%d %H:%M",
 	FACT_GOLD = "金幣",
 	FACT_DEATHS = "死亡",
 	NO_DEATHS = "無人死亡",

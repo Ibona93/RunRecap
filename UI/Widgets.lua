@@ -290,9 +290,11 @@ end
 -- our own popup. items(): popup items; text: shown value.
 -------------------------------------------------------------------------------
 
-function W.Dropdown(parent, width, items)
+function W.Dropdown(parent, width, items, skin, opts)
 	local d = CreateFrame("Button", nil, parent, "BackdropTemplate")
 	d:SetSize(width or 200, 24)
+	-- 1.1.0: skin "recap" gets a gold border (runs dropdown in the dark window)
+	local border = skin == "recap" and { W.BORDER[1] * 1.3, W.BORDER[2] * 1.3, W.BORDER[3] * 1.3 } or { 0.55, 0.55, 0.55 }
 	if d.SetBackdrop then
 		d:SetBackdrop({
 			bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
@@ -301,7 +303,7 @@ function W.Dropdown(parent, width, items)
 			insets = { left = 3, right = 3, top = 3, bottom = 3 },
 		})
 		d:SetBackdropColor(0, 0, 0, 0.75)
-		d:SetBackdropBorderColor(0.55, 0.55, 0.55, 1)
+		d:SetBackdropBorderColor(border[1], border[2], border[3], 1)
 	end
 	d.Value = W.Text(d, ns.Fonts.Game(12), { 1, 1, 1 })
 	d.Value:SetPoint("LEFT", 9, 0)
@@ -312,18 +314,30 @@ function W.Dropdown(parent, width, items)
 	d.Arrow:SetPoint("RIGHT", 1, 0)
 	d.Arrow:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
 	d.Arrow:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down")
+	d.Arrow:SetDisabledTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Disabled")
 	d.Arrow:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-	local function open() ns.Popup.Open(d, items(), d:GetWidth()) end
+	local function open() ns.Popup.Open(d, items(), d:GetWidth(), opts) end
 	d:SetScript("OnClick", open)
 	d.Arrow:SetScript("OnClick", open)
 	d:SetScript("OnEnter", function(self) if self.SetBackdropBorderColor then self:SetBackdropBorderColor(1, 0.82, 0, 1) end end)
-	d:SetScript("OnLeave", function(self) if self.SetBackdropBorderColor then self:SetBackdropBorderColor(0.55, 0.55, 0.55, 1) end end)
+	d:SetScript("OnLeave", function(self)
+		if self.SetBackdropBorderColor then self:SetBackdropBorderColor(border[1], border[2], border[3], 1) end
+	end)
 	d.SetValue = function(self, text) self.Value:SetText(text or "") end
+	-- greyed out, no list (e.g. no saved run)
+	d.SetActive = function(self, on)
+		on = on and true or false
+		self:EnableMouse(on)
+		self.Arrow:EnableMouse(on)
+		if self.Arrow.SetEnabled then self.Arrow:SetEnabled(on) end
+		if on then self.Value:SetTextColor(1, 1, 1) else self.Value:SetTextColor(W.GREY[1], W.GREY[2], W.GREY[3]) end
+	end
 	return d
 end
 
 -------------------------------------------------------------------------------
--- Popup menu (from BGF): items = { { kind = "title"|"button"|"divider", text, fn, checked } }
+-- Popup menu (from BGF): items = { { kind = "title"|"button"|"divider", text, right, fn, checked } }
+-- right: grey second column (1.1.0). opts: maxRows (more: mouse wheel), alignRight, maxWidth.
 -------------------------------------------------------------------------------
 
 local Popup = {}
@@ -362,6 +376,8 @@ local function createPopup()
 		popup:SetBackdropBorderColor(0.7, 0.7, 0.7, 1)
 	end
 	popup:SetScript("OnHide", function() if catcher then catcher:Hide() end end)
+	popup:EnableMouseWheel(true)
+	popup:SetScript("OnMouseWheel", function(_, delta) Popup.Scroll(delta) end)
 	popup:Hide()
 	W.CloseOnEscape(popup, close)
 end
@@ -379,6 +395,9 @@ local function popupRow(i)
 	r.Dot:SetPoint("LEFT", PAD - 2, 0)
 	r.Text = W.Text(r, ns.Fonts.Game(12))
 	r.Text:SetWordWrap(false)
+	r.Right = W.Text(r, ns.Fonts.Game(11), W.GREY)
+	r.Right:SetPoint("RIGHT", -PAD, 0)
+	r.Right:SetJustifyH("RIGHT")
 	r.Line = r:CreateTexture(nil, "ARTWORK")
 	r.Line:SetColorTexture(0.6, 0.6, 0.6, 0.4)
 	r.Line:SetHeight(1)
@@ -394,19 +413,41 @@ local function popupRow(i)
 	return r
 end
 
-function Popup.Open(owner, items, minWidth)
-	if not popup then createPopup() end
-	if popup:IsShown() and Popup.owner == owner then close() return end
-	Popup.owner = owner
-	local width, y = minWidth or 120, -6
-	for i, item in ipairs(items) do
-		local r = popupRow(i)
+local state = {}
+
+local function layout()
+	local items, opts = state.items, state.opts
+	local maxRows = opts.maxRows or #items
+	local first = state.offset + 1
+	local last = math.min(#items, state.offset + maxRows)
+	-- width from all items (the list doesn't change width while scrolling)
+	local width = state.minWidth or 120
+	local textW, rightW = 0, 0
+	for _, item in ipairs(items) do
+		if item.kind ~= "divider" then
+			local r = popupRow(1)
+			r.Text:SetText(item.text or "")
+			r.Right:SetText(item.right or "")
+			local x = PAD + (item.checked ~= nil and 10 or 0)
+			textW = math.max(textW, (r.Text:GetStringWidth() or 0) + x)
+			if item.right then rightW = math.max(rightW, (r.Right:GetStringWidth() or 0) + 14) end
+		end
+	end
+	width = math.max(width, textW + rightW + PAD)
+	if opts.maxWidth then width = math.min(width, opts.maxWidth) end
+	local y = -6
+	local n = 0
+	for idx = first, last do
+		local item = items[idx]
+		n = n + 1
+		local r = popupRow(n)
 		r.item = item
 		r:ClearAllPoints()
 		r:SetPoint("TOPLEFT", 0, y)
 		r:SetPoint("TOPRIGHT", 0, y)
 		r.Line:SetShown(item.kind == "divider")
 		r.Text:SetShown(item.kind ~= "divider")
+		r.Right:SetShown(item.kind ~= "divider" and item.right ~= nil)
 		r.Dot:SetShown(item.checked ~= nil)
 		if item.checked ~= nil then
 			if item.checked then r.Dot:SetVertexColor(1, 0.82, 0) else r.Dot:SetVertexColor(0.35, 0.33, 0.3) end
@@ -418,20 +459,61 @@ function Popup.Open(owner, items, minWidth)
 		else
 			r:SetHeight(ROW_H)
 			r.Text:SetText(item.text or "")
+			r.Right:SetText(item.right or "")
 			if item.kind == "title" then r.Text:SetTextColor(1, 0.82, 0) else r.Text:SetTextColor(1, 1, 1) end
 			local x = PAD + (item.checked ~= nil and 10 or 0)
 			r.Text:ClearAllPoints()
 			r.Text:SetPoint("LEFT", x, 0)
-			width = math.max(width, (r.Text:GetStringWidth() or 0) + x + PAD)
+			-- long names are cut, the second column stays whole
+			r.Text:SetWidth(math.max(40, width - x - PAD - (item.right and ((r.Right:GetStringWidth() or 0) + 14) or 0)))
 			y = y - ROW_H
 		end
 		r:Show()
 	end
-	for i = #items + 1, #rows do rows[i]:Hide() end
+	for i = n + 1, #rows do rows[i]:Hide() end
 	popup:SetSize(math.ceil(width), -y + 6)
+end
+
+function Popup.Open(owner, items, minWidth, opts)
+	if not popup then createPopup() end
+	if popup:IsShown() and Popup.owner == owner then close() return end
+	Popup.owner = owner
+	state.items, state.opts, state.minWidth, state.offset = items, opts or {}, minWidth, 0
+	-- start with the checked entry in view
+	local maxRows = state.opts.maxRows
+	if maxRows and #items > maxRows then
+		for i, item in ipairs(items) do
+			if item.checked then state.offset = math.max(0, math.min(i - 1, #items - maxRows)) break end
+		end
+	end
+	layout()
 	popup:ClearAllPoints()
-	popup:SetPoint("TOPLEFT", owner, "BOTTOMLEFT", 0, -2)
+	if state.opts.alignRight then
+		popup:SetPoint("TOPRIGHT", owner, "BOTTOMRIGHT", 0, -2)
+	else
+		popup:SetPoint("TOPLEFT", owner, "BOTTOMLEFT", 0, -2)
+	end
 	catcher:Show()
 	popup:Show()
 	popup:Raise()
+end
+
+-- Mouse wheel over a long list (1.1.0): scrolls by one row.
+function Popup.Scroll(delta)
+	if not popup or not popup:IsShown() or not state.items then return end
+	local maxRows = state.opts.maxRows or #state.items
+	local offset = math.max(0, math.min(state.offset - delta, #state.items - maxRows))
+	if offset ~= state.offset then
+		state.offset = offset
+		layout()
+	end
+end
+
+-- Shown rows' texts (tests).
+function Popup.Lines()
+	local out = {}
+	for _, r in ipairs(rows) do
+		if r:IsShown() and r.item then out[#out + 1] = tostring(r.Text:GetText()) end
+	end
+	return out
 end

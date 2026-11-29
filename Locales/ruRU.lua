@@ -36,6 +36,8 @@ ns.RegisterLocale("ruRU", {
 	FACT_XP = "Опыт",
 	XP_LEVELS = "(ур. %d–%d)",
 	THOUSANDS_SEP = " ",
+	EARLIER_RUNS = "Прошлые забеги (%d)",
+	RUN_LIST_DATE = "%d.%m %H:%M",
 	FACT_GOLD = "Золото",
 	FACT_DEATHS = "Смерти",
 	NO_DEATHS = "никто не умер",

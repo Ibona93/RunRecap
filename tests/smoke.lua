@@ -793,5 +793,71 @@ do
 	_G.GetInstanceInfo = function() return "The Deadmines", "party", 1, "Normal", 5, 0, false, 36 end
 end
 
+print("Earlier runs dropdown (1.1.0)")
+do
+	local d = ns.db
+	local savedRuns, savedCurrent, savedAll, savedNames = d.runs, d.currentRun, d.allChars, unitNames.player
+	if ns.Recap.IsShown() then ns.Recap.Hide() end
+	local function made(char, name, i)
+		return { id = 950 + i, mapID = 389, name = name, date = 1764000000 + i * 3600, startedAt = 0, pausedTotal = 0,
+			state = "finished", completed = true, completedAt = 600 + i, kills = {}, killed = {}, wings = {}, completedWings = {},
+			wipes = 0, bossWipes = {}, bossDeaths = {}, deaths = {}, deadNow = {}, players = {}, items = {},
+			money = 0, vendor = 0, repair = 0, alias = {}, char = char }
+	end
+	local me = { name = "Ibona Hexfang", class = "WARLOCK" }
+	local twink = { name = "Tarosh", class = "SHAMAN" }
+	unitNames.player = "Ibona Hexfang"
+	d.runs, d.currentRun, d.allChars = {}, nil, false
+	for i = 1, 18 do d.runs[i] = made(i % 3 == 0 and twink or me, "Dungeon " .. i, i) end
+	d.runs[19] = made(nil, "Untagged", 0) -- before 1.0.2: shown for everyone
+	local own = ns.Run.History()
+	check("history: own + untagged, newest first", #own == 13 and own[1] == d.runs[19] and own[2] == d.runs[17], #own)
+	for _, skin in ipairs({ "blizzard", "recap" }) do
+		d.skin = skin
+		pcall(ns.Recap.ApplySkin)
+		SlashCmdList.RUNRECAP("")
+		local f = ns.Recap.Frame()
+		check(skin .. ": dropdown with the count", f.Runs ~= nil and f.Runs.Value:GetText() == "Frühere Runs (13)", f.Runs and f.Runs.Value:GetText())
+		local items = ns.Recap.RunItems()
+		check(skin .. ": entries with date and duration, shown run checked", #items == 13 and items[1].checked
+			and not items[2].checked and items[2].text == "Dungeon 17" and items[2].right:find("10:17$") ~= nil,
+			items[2] and items[2].right)
+		local ok, err = pcall(f.Runs.__scripts.OnClick, f.Runs)
+		check(skin .. ": opens the list", ok, err)
+		pcall(items[3].fn)
+		check(skin .. ": choosing loads the run in the same window", ns.Recap.IsShown() and ns.Recap.Frame() == f
+			and f.run == d.runs[16] and f.Dungeon:GetText() == "Dungeon 16")
+		check(skin .. ": now that one is checked", ns.Recap.RunItems()[3].checked)
+		ns.Popup.Close()
+		ns.Recap.Hide()
+	end
+	d.skin = "blizzard"
+	pcall(ns.Recap.ApplySkin)
+	d.allChars = true
+	SlashCmdList.RUNRECAP("")
+	local items = ns.Recap.RunItems()
+	check("all characters: all runs, with the name in class colour", #items == 19
+		and items[2].text:find("Tarosh", 1, true) ~= nil and items[2].text:find("|c", 1, true) ~= nil, items[2] and items[2].text)
+	ns.Popup.Close()
+	local f = ns.Recap.Frame()
+	pcall(f.Runs.__scripts.OnClick, f.Runs)
+	local lines = ns.Popup.Lines()
+	check("long list: 15 rows", #lines == 15, #lines)
+	ns.Popup.Scroll(-1)
+	lines = ns.Popup.Lines()
+	check("mouse wheel: one row further", #lines == 15 and lines[1] == items[2].text, lines[1])
+	ns.Popup.Scroll(-10)
+	lines = ns.Popup.Lines()
+	check("mouse wheel: stops at the end", lines[15] == items[19].text, lines[15])
+	ns.Popup.Close()
+	ns.Recap.Hide()
+	d.runs, d.allChars = {}, false
+	ns.Recap.Show(ns.Demo.Run())
+	check("no saved run (preview): dropdown greyed out", ns.Recap.Frame().Runs.Value:GetText() == "Frühere Runs (0)")
+	ns.Recap.Hide()
+	unitNames.player = savedNames
+	d.runs, d.currentRun, d.allChars = savedRuns, savedCurrent, savedAll
+end
+
 print(failures == 0 and "\nall smoke checks passed" or ("\n" .. failures .. " smoke checks failed"))
 os.exit(failures == 0 and 0 or 1)

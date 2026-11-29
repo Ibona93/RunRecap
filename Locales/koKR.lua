@@ -36,6 +36,8 @@ ns.RegisterLocale("koKR", {
 	FACT_XP = "경험치",
 	XP_LEVELS = "(레벨 %d–%d)",
 	THOUSANDS_SEP = ",",
+	EARLIER_RUNS = "이전 기록 (%d)",
+	RUN_LIST_DATE = "%m/%d %H:%M",
 	FACT_GOLD = "골드",
 	FACT_DEATHS = "사망",
 	NO_DEATHS = "사망자 없음",

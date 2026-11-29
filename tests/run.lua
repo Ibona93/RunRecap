@@ -926,6 +926,15 @@ do
 	local s2 = R.Summary(maxed, false)
 	check("XP without level-up: no levels", s2.xp == 800 and s2.levelFrom == nil)
 
+	check("history: completed current run first", (function()
+		local d = ns.db
+		d.runs = { { name = "A", completed = true }, { name = "B", completed = true } }
+		d.currentRun = { name = "C", completed = true }
+		local h = R.History()
+		local ok = #h == 3 and h[1].name == "C" and h[2].name == "B" and h[3].name == "A"
+		d.currentRun.completed = false
+		return ok and #R.History() == 2
+	end)())
 	check("thousands: 18,430 / 18.430 / 1 234 567 / 999", ns.Parse.Thousands(18430, ",") == "18,430"
 		and ns.Parse.Thousands(18430, ".") == "18.430" and ns.Parse.Thousands(1234567, " ") == "1 234 567"
 		and ns.Parse.Thousands(999, ".") == "999" and ns.Parse.Thousands(100000, ".") == "100.000")
